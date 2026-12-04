@@ -38,19 +38,19 @@
 - [x] 4.5 メール送信(SMTP)が機能することを確認する
 - [x] 4.6 VM 上で `systemctl start backup.service` を実行し、NAS への転送が成功することを確認する
 - [x] 4.7 dependabot の caddy 更新(#142)のマージで `vaultwarden-deploy.yml` が新ゾーンへデプロイできることを確認した(workflow_dispatch は無いため)
-- [ ] 4.8 応答性を確認し、pd-standard で許容できなければ pd-balanced に戻すか判断する
+- [x] 4.8 応答性を確認し、pd-standard で許容できなければ pd-balanced に戻すか判断する（2026-12-04: しばらく使用して評価し、pd-standard で問題なしと判断）
 
 ## 5. 後始末
 
-- [ ] 5.0 `u-rei-infra` の vaultwarden 専用 TTL を継続するか、共通値に戻すか決める
+- [x] 5.0 `u-rei-infra` の vaultwarden 専用 TTL を継続するか、共通値に戻すか決める（2026-12-04: 共通値 3600秒へ戻す判断とし、u-rei-infra PR #18 を作成）
 
 - [x] 5.1 数日間の安定稼働を確認後、旧IP(asia-northeast1)と旧ディスク `vaultwarden-data`(asia-northeast1-b)を `gcloud compute disks delete` で削除する
-- [ ] 5.2 `data_disk_source_snapshot` を null に戻し(`ignore_changes = [snapshot]` は追加済み)、`terraform plan` が `No changes` になることを確認する(PR で変数を null に戻し、`import` ブロックも削除済み。CI の plan 結果を確認する)
-- [ ] 5.3 スナップショットを一定期間(例: 2週間)保持した後に削除する
+- [x] 5.2 `data_disk_source_snapshot` を null に戻し(`ignore_changes = [snapshot]` は追加済み)、`terraform plan` が `No changes` になることを確認する(PR #148 で変数を null に戻し、`import` ブロックも削除済み。CI の plan 結果が `No changes` であることを確認)
+- [x] 5.3 スナップショットを一定期間(例: 2週間)保持した後に削除する（2026-12-04: `vaultwarden-data-migration` / `vaultwarden-data-safety-20261118` を `gcloud compute snapshots delete` で削除済み）
 - [x] 5.5 旧リージョンに残リソース(VM・ディスク・静的IP)がないことを `gcloud` で確認する
-- [ ] 5.6 `openspec/specs/gcp-infrastructure/spec.md` の Purpose の「東京リージョン」記述を us-west1 に更新する(archive 時の spec sync 後)
+- [x] 5.6 `openspec/specs/gcp-infrastructure/spec.md` の Purpose の「東京リージョン」記述を us-west1 に更新する(archive 時の spec sync 後)
 
 ## 6. 他リポジトリ・順序依存
 
-- [ ] 6.1 n8n-ops の README(`README.md` / `README.ja.md`)の「vaultwarden は asia-northeast1」記述を更新する(別リポジトリでの作業)
-- [ ] 6.2 n8n 側の e2-small 化が完了し、無料枠の e2-micro が vaultwarden のみになっていることを GCP Billing で確認する
+- [x] 6.1 n8n-ops の README(`README.md` / `README.ja.md`)の「vaultwarden は asia-northeast1」記述を更新する(n8n-ops PR #100 で更新・マージ済み)
+- [x] 6.2 n8n 側の e2-small 化が完了し、無料枠の e2-micro が vaultwarden のみになっていることを GCP Billing で確認する（2026-12-04: GCE 上で `n8n`=`e2-small` / `vaultwarden`=`e2-micro` を確認し、BigQuery `billing_export` の 202612 月分で `vaultwarden` のみ free tier 相殺により `net_cost = 0.0 JPY`、`n8n` は `free_tier_offset = 0.0 JPY` であることをクロスチェック済み）

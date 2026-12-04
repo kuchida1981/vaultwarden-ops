@@ -1,15 +1,19 @@
 ## Purpose
 
-TerraformによるGCE VM/静的IP/ファイアウォール/永続ディスク/Secret Managerのプロビジョニングを管理する。東京リージョン(asia-northeast1)で最安スペックのVMを構成し、公開インターネットに晒される環境として妥当な最低限のセキュリティ(ファイアウォール制限、機密情報の最小権限管理、OS自動セキュリティ更新)を組み込む。
+TerraformによるGCE VM/静的IP/ファイアウォール/永続ディスク/Secret Managerのプロビジョニングを管理する。us-west1リージョン(GCP常時無料枠の対象リージョン)で最安スペックのVMを構成し、公開インターネットに晒される環境として妥当な最低限のセキュリティ(ファイアウォール制限、機密情報の最小権限管理、OS自動セキュリティ更新)を組み込む。
 
 ## Requirements
 
 ### Requirement: 東京リージョンの最安スペックVM
-システムは、GCP Compute Engine上に東京リージョン(asia-northeast1)、マシンタイプ`e2-micro`、OS Debian 13(trixie)のVMインスタンスをTerraformでプロビジョニングしなければならない(SHALL)。Preemptible/SpotなどVMが強制停止されうる構成は使用しない。
+システムは、GCP Compute Engine上にus-west1リージョン(GCP常時無料枠の対象リージョン)、マシンタイプ`e2-micro`、OS Debian 13(trixie)のVMインスタンスをTerraformでプロビジョニングしなければならない(SHALL)。VMのブートディスクおよびVaultwardenデータ用永続ディスクは標準永続ディスク(`pd-standard`)でなければならない(SHALL)。Preemptible/SpotなどVMが強制停止されうる構成は使用しない。
 
 #### Scenario: Terraformでインスタンスが作成される
 - **WHEN** `terraform apply`を実行する
-- **THEN** asia-northeast1リージョンに`e2-micro`・Debian 13のVMインスタンスが1台作成される
+- **THEN** us-west1リージョンに`e2-micro`・Debian 13のVMインスタンスが1台作成される
+
+#### Scenario: ディスクが標準永続ディスクである
+- **WHEN** `terraform apply`を実行する
+- **THEN** ブートディスクとデータ用永続ディスクはいずれも`pd-standard`として作成される
 
 ### Requirement: 静的External IPの永続化
 システムは、VMに静的External IPを割り当て、VMインスタンスが再作成された場合でも同一のIPアドレスを維持しなければならない(SHALL)。
